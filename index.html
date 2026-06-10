@@ -6,134 +6,278 @@
 <title>ระบบนับคะแนนเลือกตั้ง</title>
 <style>
   :root {
-    --bg: #f4f5f7;
-    --card: #ffffff;
-    --ink: #1c2330;
-    --muted: #6b7585;
-    --line: #e2e6ec;
-    --accent: #1f5fbf;
-    --accent-soft: #e8f0fc;
-    --danger: #c0392b;
-    --ok: #1e8e4e;
-    --board-bg: #10141c;
-    --board-ink: #f5f7fa;
+    --bg: #edf3ec;
+    --card: #f8fdf8;
+    --ink: #0f2a18;
+    --muted: #5a7260;
+    --line: #c4d9c6;
+    --accent: #1a5c2e;
+    --accent-soft: #e0f0e4;
+    --gold: #b07d08;
+    --gold-bright: #d4a010;
+    --gold-soft: #fdf6dc;
+    --gold-line: #d4bb60;
+    --danger: #b03020;
+    --ok: #1a6e3a;
+    --board-bg: #081a0f;
+    --board-card: #102a18;
+    --board-ink: #edf5ee;
+    --board-muted: #7aaa82;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Sukhumvit Set", "Noto Sans Thai", "Sarabun", -apple-system, sans-serif;
     background: var(--bg); color: var(--ink); min-height: 100vh;
   }
+
+  /* ===== SVG icon helper ===== */
+  .icon { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+
+  /* ===== HEADER ===== */
   header {
-    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-    padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line);
-    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 0 20px; background: var(--accent);
+    border-bottom: 3px solid var(--gold-bright);
+    position: sticky; top: 0; z-index: 10; min-height: 56px;
   }
-  header h1 { font-size: 18px; font-weight: 700; }
-  header .election-name { color: var(--muted); font-size: 14px; }
-  nav { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .header-logo { display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: .01em; }
+  header .election-name {
+    color: var(--gold-line); font-size: 13px;
+    padding: 3px 10px; border-radius: 20px;
+    border: 1px solid rgba(232,201,106,.35);
+    background: rgba(255,255,255,.06);
+  }
+  nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; padding: 8px 0; }
   nav button {
-    font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 8px;
-    border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+    font: inherit; font-size: 13px; padding: 7px 14px; border-radius: 7px;
+    border: 1px solid rgba(232,201,106,.4); background: transparent;
+    color: rgba(255,255,255,.85); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background .15s, border-color .15s;
   }
-  nav button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  nav button:hover { background: rgba(255,255,255,.1); border-color: var(--gold-line); }
+  nav button.active {
+    background: var(--gold-bright); border-color: var(--gold-bright); color: var(--accent);
+    font-weight: 700;
+  }
+  nav button.active svg { color: var(--accent); }
+  nav button svg { opacity: .85; }
+  nav button.active svg { opacity: 1; }
   main { padding: 20px; max-width: 1280px; margin: 0 auto; }
 
-  /* ---------- setup ---------- */
-  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-  .panel h2 { font-size: 16px; margin-bottom: 14px; }
+  /* ===== PANELS ===== */
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px; margin-bottom: 16px;
+    border-top: 3px solid var(--gold-bright);
+  }
+  .panel h2 {
+    font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--accent);
+    display: flex; align-items: center; gap: 8px;
+  }
   .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
   .field { display: flex; flex-direction: column; gap: 4px; }
-  .field label { font-size: 13px; color: var(--muted); }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
   .field input, .field select {
-    font: inherit; font-size: 15px; padding: 9px 12px; border: 1px solid var(--line);
-    border-radius: 8px; background: #fff; min-width: 120px;
+    font: inherit; font-size: 15px; padding: 9px 12px; border: 1.5px solid var(--line);
+    border-radius: 8px; background: #fff; min-width: 120px; color: var(--ink);
+    transition: border-color .15s;
   }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--gold-bright); }
   .btn {
-    font: inherit; font-size: 15px; padding: 10px 18px; border-radius: 8px; cursor: pointer;
-    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+    font: inherit; font-size: 14px; padding: 10px 18px; border-radius: 8px; cursor: pointer;
+    border: 1.5px solid var(--accent); background: var(--accent); color: #fff;
+    display: inline-flex; align-items: center; gap: 7px; font-weight: 600;
+    transition: filter .15s;
   }
+  .btn:hover { filter: brightness(1.12); }
   .btn.secondary { background: var(--card); color: var(--accent); }
+  .btn.secondary:hover { background: var(--accent-soft); }
+  .btn.gold { background: var(--gold-bright); border-color: var(--gold-bright); color: var(--accent); }
+  .btn.gold:hover { filter: brightness(1.08); }
   .btn.danger { background: var(--card); border-color: var(--danger); color: var(--danger); }
+  .btn.danger:hover { background: #fdf0ee; }
+
   table.cand-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
-  .cand-table th, .cand-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
-  .cand-table th { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .cand-table th, .cand-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  .cand-table th { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .cand-table tr:last-child td { border-bottom: none; }
   .num-chip {
     display: inline-flex; align-items: center; justify-content: center;
-    min-width: 34px; height: 34px; padding: 0 6px; border-radius: 8px;
-    background: var(--accent-soft); color: var(--accent); font-weight: 700;
+    min-width: 36px; height: 36px; padding: 0 8px; border-radius: 8px;
+    background: var(--accent); color: #fff; font-weight: 800; font-size: 16px;
   }
 
-  /* ---------- tally ---------- */
-  .tally-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  /* ===== TALLY ===== */
+  .tally-toolbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 16px; border-left: 4px solid var(--gold-bright);
+  }
   .tally-toolbar .total-info { font-size: 15px; color: var(--muted); }
-  .tally-toolbar .total-info b { color: var(--ink); font-size: 18px; }
-  .tally-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .tally-toolbar .total-info b { color: var(--ink); font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .hotkey-hint { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .tally-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
   .tally-card {
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
     padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    border-top: 3px solid var(--accent);
   }
-  .tally-card.special { background: #faf7ef; }
-  .tally-head { display: flex; align-items: center; gap: 12px; }
-  .tally-head .name { font-weight: 700; font-size: 17px; line-height: 1.25; }
-  .tally-head .party { color: var(--muted); font-size: 13px; }
-  .tally-head .count { margin-left: auto; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .tally-card.special {
+    background: var(--gold-soft); border-color: var(--gold-line);
+    border-top-color: var(--gold-bright);
+  }
+  .tally-head { display: flex; align-items: flex-start; gap: 12px; }
+  .tally-head .num-badge {
+    display: flex; align-items: center; justify-content: center;
+    min-width: 44px; height: 44px; border-radius: 10px;
+    background: var(--accent); color: #fff; font-size: 20px; font-weight: 900; flex-shrink: 0;
+  }
+  .tally-card.special .tally-head .num-badge { background: var(--gold-bright); color: var(--accent); }
+  .tally-head .info { flex: 1; }
+  .tally-head .name { font-weight: 700; font-size: 16px; line-height: 1.3; color: var(--ink); }
+  .tally-head .party { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .tally-head .count {
+    font-size: 38px; font-weight: 900; font-variant-numeric: tabular-nums;
+    color: var(--accent); line-height: 1;
+  }
+  .tally-card.special .tally-head .count { color: var(--gold); }
   .marks {
-    min-height: 44px; max-height: 110px; overflow-y: auto; padding: 6px 4px;
-    border: 1px dashed var(--line); border-radius: 8px; line-height: 1;
-    display: flex; flex-wrap: wrap; gap: 10px 12px; align-content: flex-start;
+    min-height: 46px; max-height: 116px; overflow-y: auto; padding: 8px;
+    border: 1.5px dashed var(--line); border-radius: 8px; line-height: 1;
+    display: flex; flex-wrap: wrap; gap: 10px 14px; align-content: flex-start;
+    background: #fdfaf2;
   }
-  .tg { position: relative; display: inline-flex; gap: 3px; height: 26px; align-items: stretch; }
-  .tg i { display: block; width: 3px; background: var(--ink); border-radius: 1px; }
+  .tally-card.special .marks { background: #fffbef; }
+  .tg { position: relative; display: inline-flex; gap: 4px; height: 28px; align-items: stretch; }
+  .tg i { display: block; width: 3px; background: var(--ink); border-radius: 2px; }
   .tg.full::after {
-    content: ""; position: absolute; left: -3px; right: -3px; top: 50%;
-    height: 3px; background: var(--danger); border-radius: 2px; transform: rotate(-24deg);
+    content: ""; position: absolute; left: -4px; right: -4px; top: 50%;
+    height: 3px; background: var(--danger); border-radius: 2px; transform: rotate(-22deg);
   }
   .tally-actions { display: flex; gap: 10px; }
   .tap-btn {
-    flex: 1; font: inherit; font-size: 22px; font-weight: 700; padding: 16px 10px;
+    flex: 1; font: inherit; font-size: 20px; font-weight: 800; padding: 15px 10px;
     border-radius: 10px; border: none; background: var(--accent); color: #fff; cursor: pointer;
     touch-action: manipulation; user-select: none;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .1s, filter .1s;
   }
-  .tap-btn:active { transform: scale(0.97); filter: brightness(1.1); }
+  .tap-btn:active { transform: scale(0.97); filter: brightness(1.12); }
+  .tally-card.special .tap-btn { background: var(--gold-bright); color: var(--accent); }
   .undo-btn {
-    font: inherit; font-size: 14px; padding: 0 16px; border-radius: 10px; cursor: pointer;
-    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    font: inherit; font-size: 13px; padding: 0 14px; border-radius: 10px; cursor: pointer;
+    border: 1.5px solid var(--line); background: var(--card); color: var(--muted);
+    display: flex; align-items: center; gap: 5px;
+    transition: border-color .15s, color .15s;
   }
+  .undo-btn:hover { border-color: var(--danger); color: var(--danger); }
   .empty-note { color: var(--muted); padding: 40px; text-align: center; }
-  .hotkey-hint { font-size: 12px; color: var(--muted); }
 
-  /* ---------- board ---------- */
-  body.board-mode { background: var(--board-bg); }
-  body.board-mode header { display: none; }
-  .board { display: none; }
-  .board.show { display: block; padding: 28px 40px; color: var(--board-ink); }
-  .board h2 { font-size: clamp(24px, 3.5vw, 44px); margin-bottom: 4px; }
-  .board .sub { color: #9aa7ba; font-size: clamp(14px, 1.6vw, 22px); margin-bottom: 24px; }
-  .board-row { display: flex; align-items: center; gap: 18px; padding: 10px 0; }
-  .board-row .rank { width: 2.2em; font-size: clamp(18px, 2.4vw, 34px); color: #9aa7ba; font-weight: 700; }
+  /* ===== BOARD — chalk style ===== */
+  .board-wrap {
+    position: relative; border-radius: 10px; overflow: hidden;
+    padding: 36px 44px; min-height: 420px;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(255,255,255,.03) 39px, rgba(255,255,255,.03) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(255,255,255,.02) 39px, rgba(255,255,255,.02) 40px),
+      linear-gradient(160deg, #243828 0%, #1a2e1e 40%, #131f16 100%);
+    box-shadow: inset 0 0 80px rgba(0,0,0,.4), inset 0 0 2px rgba(255,255,255,.05);
+    color: #e8e2d6;
+  }
+  /* chalk dust smudge border */
+  .board-wrap::before {
+    content: ""; pointer-events: none;
+    position: absolute; inset: 0; border-radius: 10px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.04) 0%, transparent 60%);
+  }
+  /* chalk tray line at bottom */
+  .board-wrap::after {
+    content: ""; position: absolute; bottom: 0; left: 0; right: 0; height: 6px;
+    background: linear-gradient(90deg, #5a4a38, #8a7a60, #5a4a38);
+    border-radius: 0 0 10px 10px;
+  }
+  .board-header {
+    padding-bottom: 16px; margin-bottom: 28px;
+    border-bottom: 3px solid rgba(255,255,255,.18);
+    /* chalk underline rough effect */
+    box-shadow: 0 3px 0 rgba(255,255,255,.06);
+  }
+  .board-wrap h2 {
+    font-size: clamp(20px, 2.8vw, 36px); font-weight: 900; color: #f0ece4;
+    letter-spacing: .02em;
+    text-shadow: 1px 1px 3px rgba(0,0,0,.6), 0 0 20px rgba(255,255,255,.08);
+  }
+  .board-wrap .sub {
+    color: rgba(220,215,200,.6); font-size: clamp(12px, 1.3vw, 16px); margin-top: 8px;
+  }
+  .board-row {
+    display: flex; align-items: center; gap: 16px; padding: 11px 0;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+  }
+  .board-row .rank {
+    width: 2.2em; font-size: clamp(14px, 1.8vw, 24px); font-weight: 700;
+    color: rgba(220,215,200,.45);
+    text-shadow: 0 1px 2px rgba(0,0,0,.5);
+  }
   .board-row .bnum {
-    min-width: 1.8em; text-align: center; font-size: clamp(18px, 2.4vw, 34px); font-weight: 800;
-    background: #243046; border-radius: 10px; padding: 4px 10px;
+    min-width: 2em; text-align: center; font-size: clamp(14px, 1.8vw, 24px); font-weight: 900;
+    color: #e8e2d6; padding: 5px 10px; border-radius: 6px;
+    border: 2px solid rgba(255,255,255,.22);
+    text-shadow: 0 0 8px rgba(255,255,255,.3);
+    background: rgba(255,255,255,.06);
   }
-  .board-row .bname { font-size: clamp(18px, 2.6vw, 36px); font-weight: 700; flex: 0 0 auto; min-width: 28%; }
-  .board-row .bname small { display: block; font-size: 0.55em; color: #9aa7ba; font-weight: 500; }
-  .board-row .bar-wrap { flex: 1; height: clamp(16px, 2vw, 28px); background: #1b2230; border-radius: 99px; overflow: hidden; }
-  .board-row .bar { height: 100%; background: linear-gradient(90deg, #2f7bff, #58c3ff); border-radius: 99px; transition: width .4s; }
-  .board-row.lead .bar { background: linear-gradient(90deg, #ffb02e, #ffd84d); }
-  .board-row .bcount { min-width: 3.5em; text-align: right; font-size: clamp(24px, 3.2vw, 48px); font-weight: 800; font-variant-numeric: tabular-nums; }
-  .board-row .bpct { min-width: 3em; text-align: right; color: #9aa7ba; font-size: clamp(14px, 1.8vw, 24px); }
-  .board-special { margin-top: 28px; display: flex; gap: 40px; color: #9aa7ba; font-size: clamp(14px, 1.8vw, 24px); flex-wrap: wrap; }
-  .board-special b { color: var(--board-ink); }
-  .board-exit {
-    position: fixed; top: 14px; right: 14px; opacity: .25; font: inherit; padding: 8px 14px;
-    border-radius: 8px; border: 1px solid #44506a; background: transparent; color: #9aa7ba; cursor: pointer;
+  .board-row.lead .bnum {
+    color: #f5d878; border-color: rgba(245,216,120,.5);
+    background: rgba(245,216,120,.1);
+    text-shadow: 0 0 12px rgba(245,216,120,.5);
   }
-  .board-exit:hover { opacity: 1; }
+  .board-row .bname {
+    font-size: clamp(14px, 2vw, 26px); font-weight: 700; flex: 0 0 auto; min-width: 26%;
+    color: #e8e2d6;
+    text-shadow: 1px 1px 2px rgba(0,0,0,.5), 0 0 12px rgba(255,255,255,.06);
+  }
+  .board-row .bname small { display: block; font-size: 0.52em; color: rgba(220,215,200,.5); font-weight: 400; }
+  .board-row .bar-wrap {
+    flex: 1; height: clamp(10px, 1.4vw, 18px);
+    background: rgba(255,255,255,.07); border-radius: 2px; overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,.4);
+  }
+  .board-row .bar {
+    height: 100%; border-radius: 2px; transition: width .5s ease;
+    background: rgba(200,230,200,.55);
+    box-shadow: 0 0 8px rgba(200,240,200,.3);
+  }
+  .board-row.lead .bar {
+    background: rgba(245,216,120,.65);
+    box-shadow: 0 0 10px rgba(245,216,120,.4);
+  }
+  .board-row .bcount {
+    min-width: 3.2em; text-align: right;
+    font-size: clamp(20px, 2.6vw, 40px); font-weight: 900; font-variant-numeric: tabular-nums;
+    color: #e8e2d6;
+    text-shadow: 1px 1px 4px rgba(0,0,0,.6), 0 0 16px rgba(255,255,255,.1);
+  }
+  .board-row.lead .bcount {
+    color: #f5d878;
+    text-shadow: 0 0 16px rgba(245,216,120,.5), 1px 1px 4px rgba(0,0,0,.6);
+  }
+  .board-row .bpct {
+    min-width: 3.2em; text-align: right;
+    color: rgba(220,215,200,.45); font-size: clamp(12px, 1.3vw, 17px);
+  }
+  .board-special {
+    margin-top: 28px; display: flex; gap: 36px; flex-wrap: wrap;
+    color: rgba(220,215,200,.5); font-size: clamp(12px, 1.3vw, 17px);
+    border-top: 1px solid rgba(255,255,255,.08); padding-top: 18px;
+  }
+  .board-special b { color: #e8e2d6; }
 
-  /* ---------- log ---------- */
+  /* ===== LOG ===== */
   .log-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .log-table th, .log-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
-  .log-table th { color: var(--muted); font-size: 12px; }
+  .log-table th, .log-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .log-table th { color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
   .log-add { color: var(--ok); font-weight: 700; }
   .log-undo { color: var(--danger); font-weight: 700; }
   .view { display: none; }
@@ -142,14 +286,120 @@
 </head>
 <body>
 
+<!-- ===== SVG DEFS (reusable symbols) ===== -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="ico-ballot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="2" width="16" height="20" rx="2"/>
+    <line x1="8" y1="7" x2="16" y2="7"/>
+    <line x1="8" y1="11" x2="11" y2="11"/>
+    <polyline points="14 11 15.5 12.5 18 10"/>
+    <line x1="8" y1="16" x2="11" y2="16"/>
+    <polyline points="14 16 15.5 17.5 18 15"/>
+  </symbol>
+  <symbol id="ico-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </symbol>
+  <symbol id="ico-tally" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+    <line x1="5" y1="5" x2="5" y2="19"/>
+    <line x1="9" y1="5" x2="9" y2="19"/>
+    <line x1="13" y1="5" x2="13" y2="19"/>
+    <line x1="17" y1="5" x2="17" y2="19"/>
+    <line x1="3" y1="14" x2="21" y2="10"/>
+  </symbol>
+  <symbol id="ico-board" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="3" width="20" height="14" rx="2"/>
+    <line x1="8" y1="21" x2="16" y2="21"/>
+    <line x1="12" y1="17" x2="12" y2="21"/>
+  </symbol>
+  <symbol id="ico-log" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+    <polyline points="14 2 14 8 20 8"/>
+    <line x1="16" y1="13" x2="8" y2="13"/>
+    <line x1="16" y1="17" x2="8" y2="17"/>
+    <polyline points="10 9 9 9 8 9"/>
+  </symbol>
+  <symbol id="ico-undo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="9 14 4 9 9 4"/>
+    <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+  </symbol>
+  <symbol id="ico-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+    <line x1="12" y1="5" x2="12" y2="19"/>
+    <line x1="5" y1="12" x2="19" y2="12"/>
+  </symbol>
+  <symbol id="ico-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <polyline points="7 10 12 15 17 10"/>
+    <line x1="12" y1="15" x2="12" y2="3"/>
+  </symbol>
+  <symbol id="ico-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="3 6 5 6 21 6"/>
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+    <path d="M10 11v6M14 11v6"/>
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+  </symbol>
+  <symbol id="ico-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="23 4 23 10 17 10"/>
+    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+  </symbol>
+  <symbol id="ico-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="2" y="6" width="20" height="12" rx="2"/>
+    <line x1="6" y1="10" x2="6" y2="10"/><line x1="10" y1="10" x2="10" y2="10"/>
+    <line x1="14" y1="10" x2="14" y2="10"/><line x1="18" y1="10" x2="18" y2="10"/>
+    <line x1="8" y1="14" x2="16" y2="14"/>
+  </symbol>
+  <symbol id="ico-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+    <polyline points="17 21 17 13 7 13 7 21"/>
+    <polyline points="7 3 7 8 15 8"/>
+  </symbol>
+  <symbol id="ico-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="21 8 21 21 3 21 3 8"/>
+    <rect x="1" y="3" width="22" height="5"/>
+    <line x1="10" y1="12" x2="14" y2="12"/>
+  </symbol>
+  <!-- board summary icons -->
+  <symbol id="ico-ballot-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="2" width="16" height="20" rx="2"/>
+    <polyline points="9 12 11.5 14.5 16 9"/>
+  </symbol>
+  <symbol id="ico-ballot-bad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="2" width="16" height="20" rx="2"/>
+    <line x1="9" y1="9" x2="15" y2="15"/>
+    <line x1="15" y1="9" x2="9" y2="15"/>
+  </symbol>
+  <symbol id="ico-ballot-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="2" width="16" height="20" rx="2"/>
+    <line x1="9" y1="12" x2="15" y2="12"/>
+  </symbol>
+  <symbol id="ico-ballot-total" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="6" y="4" width="14" height="18" rx="2"/>
+    <rect x="4" y="2" width="14" height="18" rx="2"/>
+    <line x1="8" y1="8" x2="14" y2="8"/>
+    <line x1="8" y1="12" x2="14" y2="12"/>
+    <line x1="8" y1="16" x2="11" y2="16"/>
+  </symbol>
+</svg>
+
 <header>
-  <h1>🗳️ ระบบนับคะแนนเลือกตั้ง</h1>
+  <div class="header-logo">
+    <svg class="icon" width="26" height="26" style="color:#e8c96a"><use href="#ico-box"/></svg>
+    <h1>ระบบนับคะแนนเลือกตั้ง</h1>
+  </div>
   <span class="election-name" id="headerElectionName"></span>
   <nav>
-    <button data-view="setup">⚙️ ตั้งค่า</button>
-    <button data-view="tally">✏️ นับคะแนน</button>
-    <button data-view="board">📺 กระดานรวม</button>
-    <button data-view="log">📋 ประวัติ</button>
+    <button data-view="setup">
+      <svg class="icon" width="15" height="15"><use href="#ico-settings"/></svg>ตั้งค่า
+    </button>
+    <button data-view="tally">
+      <svg class="icon" width="15" height="15"><use href="#ico-tally"/></svg>นับคะแนน
+    </button>
+    <button data-view="board">
+      <svg class="icon" width="15" height="15"><use href="#ico-board"/></svg>กระดานรวม
+    </button>
+    <button data-view="log">
+      <svg class="icon" width="15" height="15"><use href="#ico-log"/></svg>ประวัติ
+    </button>
   </nav>
 </header>
 
@@ -157,7 +407,10 @@
   <!-- ===== SETUP ===== -->
   <section id="view-setup" class="view panel-group">
     <div class="panel">
-      <h2>ข้อมูลการเลือกตั้ง</h2>
+      <h2>
+        <svg class="icon" width="17" height="17" style="color:var(--gold)"><use href="#ico-ballot"/></svg>
+        ข้อมูลการเลือกตั้ง
+      </h2>
       <div class="form-row">
         <div class="field" style="flex:2; min-width:240px;">
           <label>ชื่อการเลือกตั้ง</label>
@@ -179,12 +432,17 @@
           <label>หน่วย/เขตที่นับ</label>
           <input id="electionUnit" placeholder="เช่น หน่วยเลือกตั้งที่ 12 แขวงคลองตัน">
         </div>
-        <button class="btn" id="saveElection">บันทึก</button>
+        <button class="btn gold" id="saveElection">
+          <svg class="icon" width="15" height="15"><use href="#ico-save"/></svg>บันทึก
+        </button>
       </div>
     </div>
 
     <div class="panel">
-      <h2>ผู้สมัคร / ตัวเลือก</h2>
+      <h2>
+        <svg class="icon" width="17" height="17" style="color:var(--gold)"><use href="#ico-ballot"/></svg>
+        ผู้สมัคร / ตัวเลือก
+      </h2>
       <div class="form-row">
         <div class="field" style="width:110px;">
           <label>หมายเลข</label>
@@ -192,23 +450,34 @@
         </div>
         <div class="field" style="flex:2; min-width:220px;">
           <label>ชื่อผู้สมัคร / ตัวเลือก</label>
-          <input id="candName" placeholder="เช่น นายสมชาย ใจดี — หรือ “เห็นชอบ” สำหรับประชามติ">
+          <input id="candName" placeholder="เช่น นายสมชาย ใจดี — หรือ "เห็นชอบ" สำหรับประชามติ">
         </div>
         <div class="field" style="flex:1; min-width:160px;">
           <label>พรรค / กลุ่ม (ถ้ามี)</label>
           <input id="candParty" placeholder="เช่น พรรคตัวอย่าง">
         </div>
-        <button class="btn" id="addCand">＋ เพิ่ม</button>
+        <button class="btn" id="addCand">
+          <svg class="icon" width="15" height="15"><use href="#ico-plus"/></svg>เพิ่ม
+        </button>
       </div>
       <table class="cand-table" id="candTable"></table>
     </div>
 
     <div class="panel">
-      <h2>ข้อมูลทั้งหมด</h2>
+      <h2>
+        <svg class="icon" width="17" height="17" style="color:var(--gold)"><use href="#ico-settings"/></svg>
+        ข้อมูลทั้งหมด
+      </h2>
       <div class="form-row">
-        <button class="btn secondary" id="exportCsv">⬇️ Export ผลคะแนน (CSV)</button>
-        <button class="btn danger" id="resetVotes">ล้างคะแนน (เก็บผู้สมัครไว้)</button>
-        <button class="btn danger" id="resetAll">เริ่มการเลือกตั้งใหม่ทั้งหมด</button>
+        <button class="btn secondary" id="exportCsv">
+          <svg class="icon" width="15" height="15"><use href="#ico-download"/></svg>Export ผลคะแนน (CSV)
+        </button>
+        <button class="btn danger" id="resetVotes">
+          <svg class="icon" width="15" height="15"><use href="#ico-refresh"/></svg>ล้างคะแนน (เก็บผู้สมัครไว้)
+        </button>
+        <button class="btn danger" id="resetAll">
+          <svg class="icon" width="15" height="15"><use href="#ico-trash"/></svg>เริ่มการเลือกตั้งใหม่ทั้งหมด
+        </button>
       </div>
     </div>
   </section>
@@ -216,9 +485,15 @@
   <!-- ===== TALLY ===== -->
   <section id="view-tally" class="view">
     <div class="tally-toolbar">
+      <svg class="icon" width="22" height="22" style="color:var(--gold)"><use href="#ico-tally"/></svg>
       <span class="total-info">บัตรที่นับแล้วทั้งหมด <b id="grandTotal">0</b> ใบ</span>
-      <button class="btn secondary" id="undoLast">↩️ ถอนขีดล่าสุด</button>
-      <span class="hotkey-hint">💡 กดแป้นตัวเลข 1–9 เพื่อขีดให้ผู้สมัครหมายเลขนั้นได้เลย</span>
+      <button class="btn secondary" id="undoLast" style="margin-left:4px;">
+        <svg class="icon" width="15" height="15"><use href="#ico-undo"/></svg>ถอนขีดล่าสุด
+      </button>
+      <span class="hotkey-hint" style="margin-left:auto;">
+        <svg class="icon" width="14" height="14"><use href="#ico-keyboard"/></svg>
+        กดแป้น 1–9 เพื่อขีดให้ผู้สมัครหมายเลขนั้น
+      </span>
     </div>
     <div class="tally-grid" id="tallyGrid"></div>
   </section>
@@ -226,20 +501,26 @@
   <!-- ===== LOG ===== -->
   <section id="view-log" class="view">
     <div class="panel">
-      <h2>ประวัติการขีดคะแนน (Audit Log)</h2>
+      <h2>
+        <svg class="icon" width="17" height="17" style="color:var(--gold)"><use href="#ico-log"/></svg>
+        ประวัติการขีดคะแนน (Audit Log)
+      </h2>
       <table class="log-table" id="logTable"></table>
     </div>
   </section>
-</main>
 
-<!-- ===== BOARD (fullscreen) ===== -->
-<section id="view-board" class="board">
-  <button class="board-exit" id="boardExit">ออกจากโหมดกระดาน (Esc)</button>
-  <h2 id="boardTitle"></h2>
-  <div class="sub" id="boardSub"></div>
-  <div id="boardRows"></div>
-  <div class="board-special" id="boardSpecial"></div>
-</section>
+  <!-- ===== BOARD ===== -->
+  <section id="view-board" class="view">
+    <div class="board-wrap">
+      <div class="board-header">
+        <h2 id="boardTitle"></h2>
+        <div class="sub" id="boardSub"></div>
+      </div>
+      <div id="boardRows"></div>
+      <div class="board-special" id="boardSpecial"></div>
+    </div>
+  </section>
+</main>
 
 <script>
 const STORE_KEY = 'electionTallyV1';
@@ -257,9 +538,9 @@ function load() {
   } catch (e) {}
   return {
     election: { name: '', type: 'สส. แบบแบ่งเขต', unit: '' },
-    candidates: [],          // {id, num, name, party}
-    counts: {},              // id -> number (รวม specials)
-    log: [],                 // {ts, id, action: 'add'|'undo'}
+    candidates: [],
+    counts: {},
+    log: [],
   };
 }
 function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
@@ -271,7 +552,6 @@ function entityName(id) {
   return c ? `หมายเลข ${c.num} ${c.name}` : id;
 }
 
-/* ---------- actions ---------- */
 function addMark(id) {
   state.counts[id] = (state.counts[id] || 0) + 1;
   state.log.push({ ts: Date.now(), id, action: 'add' });
@@ -284,7 +564,6 @@ function undoMark(id) {
   save(); renderTally(); renderBoard();
 }
 function undoLastGlobal() {
-  // หา 'add' ล่าสุดที่ยังไม่ถูกถอน แบบง่าย: add ล่าสุดในลำดับ log
   for (let i = state.log.length - 1; i >= 0; i--) {
     if (state.log[i].action === 'add') {
       const id = state.log[i].id;
@@ -294,12 +573,10 @@ function undoLastGlobal() {
   }
 }
 
-/* ---------- setup view ---------- */
 function renderSetup() {
   document.getElementById('electionName').value = state.election.name;
   document.getElementById('electionType').value = state.election.type;
   document.getElementById('electionUnit').value = state.election.unit;
-
   const tbl = document.getElementById('candTable');
   if (!state.candidates.length) {
     tbl.innerHTML = '<tr><td class="empty-note">ยังไม่มีผู้สมัคร — เพิ่มผู้สมัครด้านบนเพื่อเริ่มนับคะแนน</td></tr>';
@@ -312,7 +589,9 @@ function renderSetup() {
       <td>${esc(c.name)}</td>
       <td>${esc(c.party || '—')}</td>
       <td><b>${state.counts[c.id] || 0}</b></td>
-      <td><button class="undo-btn" onclick="removeCand('${c.id}')">ลบ</button></td>
+      <td><button class="undo-btn" style="padding:7px 12px;" onclick="removeCand('${c.id}')">
+        <svg width="13" height="13"><use href="#ico-trash"/></svg>ลบ
+      </button></td>
     </tr>`;
   }
   tbl.innerHTML = html;
@@ -326,11 +605,9 @@ function removeCand(id) {
   save(); renderSetup(); renderTally(); renderBoard();
 }
 
-/* ---------- tally view ---------- */
 function tallyMarksHtml(n) {
   const groups = Math.floor(n / 5), rem = n % 5;
   let html = '';
-  // จำกัดการวาดไว้ 60 กลุ่มล่าสุดเพื่อความลื่น (ตัวเลขจริงแสดงที่ count เสมอ)
   const drawGroups = Math.min(groups, 60);
   if (groups > drawGroups) html += `<span style="color:var(--muted);font-size:13px;align-self:center;">+${(groups - drawGroups) * 5} ขีดก่อนหน้า…</span>`;
   for (let i = 0; i < drawGroups; i++) html += '<span class="tg full"><i></i><i></i><i></i><i></i><i></i></span>';
@@ -341,32 +618,43 @@ function renderTally() {
   const grid = document.getElementById('tallyGrid');
   const cands = [...state.candidates].sort((a,b)=>a.num-b.num);
   if (!cands.length) {
-    grid.innerHTML = '<div class="empty-note panel" style="grid-column:1/-1;">ยังไม่มีผู้สมัคร — ไปที่หน้า “ตั้งค่า” เพื่อเพิ่มผู้สมัครก่อนครับ</div>';
+    grid.innerHTML = '<div class="empty-note panel" style="grid-column:1/-1;">ยังไม่มีผู้สมัคร — ไปที่หน้า "ตั้งค่า" เพื่อเพิ่มผู้สมัครก่อนครับ</div>';
   } else {
-    grid.innerHTML = cands.map(c => cardHtml(c.id, `หมายเลข ${c.num} · ${esc(c.name)}`, c.party, false))
-      .concat(SPECIALS.map(s => cardHtml(s.id, esc(s.name), '', true)))
+    grid.innerHTML = cands.map(c => cardHtml(c.id, c.num, esc(c.name), c.party, false))
+      .concat(SPECIALS.map(s => cardHtml(s.id, null, esc(s.name), '', true)))
       .join('');
   }
   let total = 0;
   for (const k in state.counts) total += state.counts[k];
   document.getElementById('grandTotal').textContent = total.toLocaleString('th-TH');
 }
-function cardHtml(id, title, party, special) {
+function cardHtml(id, num, name, party, special) {
   const n = state.counts[id] || 0;
+  const badge = num !== null
+    ? `<div class="num-badge">${num}</div>`
+    : `<div class="num-badge"><svg width="20" height="20"><use href="${special === true ? '#ico-ballot' : '#ico-ballot'}"/></svg></div>`;
+  const title = num !== null ? `หมายเลข ${num} · ${name}` : name;
   return `<div class="tally-card${special ? ' special' : ''}">
     <div class="tally-head">
-      <div><div class="name">${title}</div>${party ? `<div class="party">${esc(party)}</div>` : ''}</div>
+      ${badge}
+      <div class="info">
+        <div class="name">${title}</div>
+        ${party ? `<div class="party">${esc(party)}</div>` : ''}
+      </div>
       <div class="count">${n.toLocaleString('th-TH')}</div>
     </div>
     <div class="marks">${tallyMarksHtml(n)}</div>
     <div class="tally-actions">
-      <button class="tap-btn" onclick="addMark('${id}')">＋ ขีด</button>
-      <button class="undo-btn" onclick="undoMark('${id}')">↩ ถอน</button>
+      <button class="tap-btn" onclick="addMark('${id}')">
+        <svg width="22" height="22"><use href="#ico-plus"/></svg>ขีด
+      </button>
+      <button class="undo-btn" onclick="undoMark('${id}')">
+        <svg width="14" height="14"><use href="#ico-undo"/></svg>ถอน
+      </button>
     </div>
   </div>`;
 }
 
-/* ---------- board view ---------- */
 function renderBoard() {
   const el = state.election;
   document.getElementById('boardTitle').textContent = el.name || 'การนับคะแนนเลือกตั้ง';
@@ -388,17 +676,18 @@ function renderBoard() {
       <div class="bar-wrap"><div class="bar" style="width:${(c.votes / max * 100).toFixed(1)}%"></div></div>
       <div class="bcount">${c.votes.toLocaleString('th-TH')}</div>
       <div class="bpct">${totalValid ? (c.votes / totalValid * 100).toFixed(1) : '0.0'}%</div>
-    </div>`).join('') || '<div class="sub">ยังไม่มีผู้สมัคร</div>';
+    </div>`).join('') || '<div style="color:var(--board-muted);padding:20px 0;">ยังไม่มีผู้สมัคร</div>';
 
   const spoiled = state.counts['spoiled'] || 0, novote = state.counts['novote'] || 0;
+  const grandTotal = totalValid + spoiled + novote;
+  const svgIcon = (id, size = 18) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;flex-shrink:0;"><use href="#${id}"/></svg>`;
   document.getElementById('boardSpecial').innerHTML =
-    `<span>บัตรดี <b>${totalValid.toLocaleString('th-TH')}</b></span>` +
-    `<span>บัตรเสีย <b>${spoiled.toLocaleString('th-TH')}</b></span>` +
-    `<span>ไม่ประสงค์ลงคะแนน <b>${novote.toLocaleString('th-TH')}</b></span>` +
-    `<span>รวมทั้งหมด <b>${(totalValid + spoiled + novote).toLocaleString('th-TH')}</b> ใบ</span>`;
+    `<span style="display:flex;align-items:center;gap:7px;">${svgIcon('ico-ballot-ok')} บัตรดี <b>${totalValid.toLocaleString('th-TH')}</b></span>` +
+    `<span style="display:flex;align-items:center;gap:7px;">${svgIcon('ico-ballot-bad')} บัตรเสีย <b>${spoiled.toLocaleString('th-TH')}</b></span>` +
+    `<span style="display:flex;align-items:center;gap:7px;">${svgIcon('ico-ballot-none')} ไม่ประสงค์ลงคะแนน <b>${novote.toLocaleString('th-TH')}</b></span>` +
+    `<span style="display:flex;align-items:center;gap:7px;">${svgIcon('ico-ballot-total')} รวมทั้งหมด <b>${grandTotal.toLocaleString('th-TH')}</b> ใบ</span>`;
 }
 
-/* ---------- log view ---------- */
 function renderLog() {
   const tbl = document.getElementById('logTable');
   if (!state.log.length) {
@@ -409,14 +698,13 @@ function renderLog() {
   for (const e of [...state.log].reverse().slice(0, 500)) {
     html += `<tr>
       <td>${new Date(e.ts).toLocaleString('th-TH')}</td>
-      <td class="${e.action === 'add' ? 'log-add' : 'log-undo'}">${e.action === 'add' ? '＋ ขีด' : '↩ ถอน'}</td>
+      <td class="${e.action === 'add' ? 'log-add' : 'log-undo'}">${e.action === 'add' ? '+ ขีด' : '↩ ถอน'}</td>
       <td>${esc(entityName(e.id))}</td>
     </tr>`;
   }
   tbl.innerHTML = html;
 }
 
-/* ---------- export ---------- */
 function exportCsv() {
   const rows = [['หมายเลข', 'ชื่อ', 'พรรค/กลุ่ม', 'คะแนน']];
   for (const c of [...state.candidates].sort((a,b)=>a.num-b.num))
@@ -429,22 +717,17 @@ function exportCsv() {
   a.click();
 }
 
-/* ---------- navigation ---------- */
 function showView(v) {
   document.querySelectorAll('.view').forEach(s => s.classList.remove('show'));
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
-  document.getElementById('view-board').classList.toggle('show', v === 'board');
-  document.body.classList.toggle('board-mode', v === 'board');
-  if (v !== 'board') document.getElementById('view-' + v).classList.add('show');
+  document.getElementById('view-' + v).classList.add('show');
   if (v === 'setup') renderSetup();
   if (v === 'tally') renderTally();
   if (v === 'board') renderBoard();
   if (v === 'log') renderLog();
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => showView(b.dataset.view));
-document.getElementById('boardExit').onclick = () => showView('tally');
 
-/* ---------- events ---------- */
 document.getElementById('saveElection').onclick = () => {
   state.election.name = document.getElementById('electionName').value.trim();
   state.election.type = document.getElementById('electionType').value;
@@ -479,7 +762,6 @@ document.getElementById('resetAll').onclick = () => {
 };
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('board-mode')) showView('tally');
-  // hotkeys เฉพาะหน้านับคะแนน และไม่ใช่ตอนพิมพ์ใน input
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   if (!document.getElementById('view-tally').classList.contains('show')) return;
   if (/^[1-9]$/.test(e.key)) {
@@ -494,7 +776,6 @@ function updateHeader() {
 }
 function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 
-/* board auto-refresh timestamp ทุก 30 วิ */
 setInterval(() => { if (document.body.classList.contains('board-mode')) renderBoard(); }, 30000);
 
 updateHeader();
