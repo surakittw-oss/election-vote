@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ระบบนับคะแนนเลือกตั้ง</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='12' width='26' height='16' rx='2' fill='%231a5c2e'/%3E%3Crect x='2' y='7' width='28' height='7' rx='2' fill='%232a7a44'/%3E%3Crect x='9' y='9' width='14' height='3' rx='1.5' fill='%23061a0e'/%3E%3Cline x1='7' y1='18' x2='7' y2='24' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='10' y1='18' x2='10' y2='24' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='13' y1='18' x2='13' y2='24' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='16' y1='18' x2='16' y2='24' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='6' y1='23.5' x2='17.5' y2='18.5' stroke='%23e85050' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='20' y1='18' x2='20' y2='24' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3Cline x1='23' y1='18' x2='23' y2='24' stroke='white' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='6' y='27' width='5' height='4' rx='1' fill='%230f3d1a'/%3E%3Crect x='21' y='27' width='5' height='4' rx='1' fill='%230f3d1a'/%3E%3C/svg%3E">
 <style>
   :root {
     --bg: #edf3ec;
@@ -36,9 +37,9 @@
   /* ===== HEADER ===== */
   header {
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    padding: 0 20px; background: var(--accent);
+    padding: 6px 20px; background: var(--accent);
     border-bottom: 3px solid var(--gold-bright);
-    position: sticky; top: 0; z-index: 10; min-height: 56px;
+    position: sticky; top: 0; z-index: 10; min-height: 58px;
   }
   .header-logo { display: flex; align-items: center; gap: 10px; }
   header h1 { font-size: 17px; font-weight: 700; color: #fff; letter-spacing: .01em; }
@@ -353,10 +354,32 @@
     <polyline points="17 21 17 13 7 13 7 21"/>
     <polyline points="7 3 7 8 15 8"/>
   </symbol>
-  <symbol id="ico-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="21 8 21 21 3 21 3 8"/>
-    <rect x="1" y="3" width="22" height="5"/>
-    <line x1="10" y1="12" x2="14" y2="12"/>
+  <symbol id="ico-box" viewBox="0 0 40 40">
+    <!-- หีบเลือกตั้ง: ขา/ฐาน -->
+    <rect x="7" y="34" width="7" height="5" rx="1.5" fill="#0a2e14"/>
+    <rect x="26" y="34" width="7" height="5" rx="1.5" fill="#0a2e14"/>
+    <!-- ตัวกล่องหลัก -->
+    <rect x="3" y="15" width="34" height="21" rx="3" fill="#1a5c2e"/>
+    <!-- ไฮไลต์ด้านบนกล่อง -->
+    <rect x="3" y="15" width="34" height="5" rx="3" fill="#236b38"/>
+    <!-- ฝากล่อง (ฝาหีบ) -->
+    <rect x="2" y="8" width="36" height="9" rx="3" fill="#2a7a44"/>
+    <!-- ไฮไลต์บนฝา -->
+    <rect x="2" y="8" width="36" height="2.5" rx="1.5" fill="rgba(255,255,255,0.18)"/>
+    <!-- ช่องหย่อนบัตร (slot) -->
+    <rect x="12" y="10.5" width="16" height="4" rx="2" fill="#061a0e"/>
+    <rect x="13" y="11.5" width="14" height="1.8" rx="0.9" fill="#031008"/>
+    <!-- ขีดคะแนนกลุ่ม 1 (5 ขีด) -->
+    <line x1="8"  y1="22" x2="8"  y2="30" stroke="rgba(255,255,255,0.88)" stroke-width="2" stroke-linecap="round"/>
+    <line x1="11.5" y1="22" x2="11.5" y2="30" stroke="rgba(255,255,255,0.88)" stroke-width="2" stroke-linecap="round"/>
+    <line x1="15" y1="22" x2="15" y2="30" stroke="rgba(255,255,255,0.88)" stroke-width="2" stroke-linecap="round"/>
+    <line x1="18.5" y1="22" x2="18.5" y2="30" stroke="rgba(255,255,255,0.88)" stroke-width="2" stroke-linecap="round"/>
+    <!-- เส้นขีดทับแนวทแยง (ขีดที่ 5) -->
+    <line x1="7" y1="29.5" x2="20" y2="22.5" stroke="rgba(220,70,60,0.9)" stroke-width="2" stroke-linecap="round"/>
+    <!-- ขีดคะแนนกลุ่ม 2 (3 ขีด) -->
+    <line x1="24" y1="22" x2="24" y2="30" stroke="rgba(255,255,255,0.88)" stroke-width="2" stroke-linecap="round"/>
+    <line x1="27.5" y1="22" x2="27.5" y2="30" stroke="rgba(255,255,255,0.88)" stroke-width="2" stroke-linecap="round"/>
+    <line x1="31" y1="22" x2="31" y2="30" stroke="rgba(255,255,255,0.88)" stroke-width="2" stroke-linecap="round"/>
   </symbol>
   <!-- board summary icons -->
   <symbol id="ico-ballot-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -383,7 +406,7 @@
 
 <header>
   <div class="header-logo">
-    <svg class="icon" width="26" height="26" style="color:#e8c96a"><use href="#ico-box"/></svg>
+    <svg width="38" height="38" viewBox="0 0 40 40"><use href="#ico-box"/></svg>
     <h1>ระบบนับคะแนนเลือกตั้ง</h1>
   </div>
   <span class="election-name" id="headerElectionName"></span>
