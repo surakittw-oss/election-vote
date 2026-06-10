@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบนับคะแนนเลือกตั้ง</title>
+<style>
+  :root {
+    --bg: #f4f5f7;
+    --card: #ffffff;
+    --ink: #1c2330;
+    --muted: #6b7585;
+    --line: #e2e6ec;
+    --accent: #1f5fbf;
+    --accent-soft: #e8f0fc;
+    --danger: #c0392b;
+    --ok: #1e8e4e;
+    --board-bg: #10141c;
+    --board-ink: #f5f7fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Sukhumvit Set", "Noto Sans Thai", "Sarabun", -apple-system, sans-serif;
+    background: var(--bg); color: var(--ink); min-height: 100vh;
+  }
+  header {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line);
+    position: sticky; top: 0; z-index: 10;
+  }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header .election-name { color: var(--muted); font-size: 14px; }
+  nav { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  nav button {
+    font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  nav button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { padding: 20px; max-width: 1280px; margin: 0 auto; }
+
+  /* ---------- setup ---------- */
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .panel h2 { font-size: 16px; margin-bottom: 14px; }
+  .form-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; color: var(--muted); }
+  .field input, .field select {
+    font: inherit; font-size: 15px; padding: 9px 12px; border: 1px solid var(--line);
+    border-radius: 8px; background: #fff; min-width: 120px;
+  }
+  .btn {
+    font: inherit; font-size: 15px; padding: 10px 18px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--accent); background: var(--accent); color: #fff;
+  }
+  .btn.secondary { background: var(--card); color: var(--accent); }
+  .btn.danger { background: var(--card); border-color: var(--danger); color: var(--danger); }
+  table.cand-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 15px; }
+  .cand-table th, .cand-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .cand-table th { color: var(--muted); font-size: 13px; font-weight: 600; }
+  .num-chip {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 34px; height: 34px; padding: 0 6px; border-radius: 8px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700;
+  }
+
+  /* ---------- tally ---------- */
+  .tally-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tally-toolbar .total-info { font-size: 15px; color: var(--muted); }
+  .tally-toolbar .total-info b { color: var(--ink); font-size: 18px; }
+  .tally-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .tally-card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .tally-card.special { background: #faf7ef; }
+  .tally-head { display: flex; align-items: center; gap: 12px; }
+  .tally-head .name { font-weight: 700; font-size: 17px; line-height: 1.25; }
+  .tally-head .party { color: var(--muted); font-size: 13px; }
+  .tally-head .count { margin-left: auto; font-size: 34px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .marks {
+    min-height: 44px; max-height: 110px; overflow-y: auto; padding: 6px 4px;
+    border: 1px dashed var(--line); border-radius: 8px; line-height: 1;
+    display: flex; flex-wrap: wrap; gap: 10px 12px; align-content: flex-start;
+  }
+  .tg { position: relative; display: inline-flex; gap: 3px; height: 26px; align-items: stretch; }
+  .tg i { display: block; width: 3px; background: var(--ink); border-radius: 1px; }
+  .tg.full::after {
+    content: ""; position: absolute; left: -3px; right: -3px; top: 50%;
+    height: 3px; background: var(--danger); border-radius: 2px; transform: rotate(-24deg);
+  }
+  .tally-actions { display: flex; gap: 10px; }
+  .tap-btn {
+    flex: 1; font: inherit; font-size: 22px; font-weight: 700; padding: 16px 10px;
+    border-radius: 10px; border: none; background: var(--accent); color: #fff; cursor: pointer;
+    touch-action: manipulation; user-select: none;
+  }
+  .tap-btn:active { transform: scale(0.97); filter: brightness(1.1); }
+  .undo-btn {
+    font: inherit; font-size: 14px; padding: 0 16px; border-radius: 10px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+  }
+  .empty-note { color: var(--muted); padding: 40px; text-align: center; }
+  .hotkey-hint { font-size: 12px; color: var(--muted); }
+
+  /* ---------- board ---------- */
+  body.board-mode { background: var(--board-bg); }
+  body.board-mode header { display: none; }
+  .board { display: none; }
+  .board.show { display: block; padding: 28px 40px; color: var(--board-ink); }
+  .board h2 { font-size: clamp(24px, 3.5vw, 44px); margin-bottom: 4px; }
+  .board .sub { color: #9aa7ba; font-size: clamp(14px, 1.6vw, 22px); margin-bottom: 24px; }
+  .board-row { display: flex; align-items: center; gap: 18px; padding: 10px 0; }
+  .board-row .rank { width: 2.2em; font-size: clamp(18px, 2.4vw, 34px); color: #9aa7ba; font-weight: 700; }
+  .board-row .bnum {
+    min-width: 1.8em; text-align: center; font-size: clamp(18px, 2.4vw, 34px); font-weight: 800;
+    background: #243046; border-radius: 10px; padding: 4px 10px;
+  }
+  .board-row .bname { font-size: clamp(18px, 2.6vw, 36px); font-weight: 700; flex: 0 0 auto; min-width: 28%; }
+  .board-row .bname small { display: block; font-size: 0.55em; color: #9aa7ba; font-weight: 500; }
+  .board-row .bar-wrap { flex: 1; height: clamp(16px, 2vw, 28px); background: #1b2230; border-radius: 99px; overflow: hidden; }
+  .board-row .bar { height: 100%; background: linear-gradient(90deg, #2f7bff, #58c3ff); border-radius: 99px; transition: width .4s; }
+  .board-row.lead .bar { background: linear-gradient(90deg, #ffb02e, #ffd84d); }
+  .board-row .bcount { min-width: 3.5em; text-align: right; font-size: clamp(24px, 3.2vw, 48px); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .board-row .bpct { min-width: 3em; text-align: right; color: #9aa7ba; font-size: clamp(14px, 1.8vw, 24px); }
+  .board-special { margin-top: 28px; display: flex; gap: 40px; color: #9aa7ba; font-size: clamp(14px, 1.8vw, 24px); flex-wrap: wrap; }
+  .board-special b { color: var(--board-ink); }
+  .board-exit {
+    position: fixed; top: 14px; right: 14px; opacity: .25; font: inherit; padding: 8px 14px;
+    border-radius: 8px; border: 1px solid #44506a; background: transparent; color: #9aa7ba; cursor: pointer;
+  }
+  .board-exit:hover { opacity: 1; }
+
+  /* ---------- log ---------- */
+  .log-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .log-table th, .log-table td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  .log-table th { color: var(--muted); font-size: 12px; }
+  .log-add { color: var(--ok); font-weight: 700; }
+  .log-undo { color: var(--danger); font-weight: 700; }
+  .view { display: none; }
+  .view.show { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗳️ ระบบนับคะแนนเลือกตั้ง</h1>
+  <span class="election-name" id="headerElectionName"></span>
+  <nav>
+    <button data-view="setup">⚙️ ตั้งค่า</button>
+    <button data-view="tally">✏️ นับคะแนน</button>
+    <button data-view="board">📺 กระดานรวม</button>
+    <button data-view="log">📋 ประวัติ</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ===== SETUP ===== -->
+  <section id="view-setup" class="view panel-group">
+    <div class="panel">
+      <h2>ข้อมูลการเลือกตั้ง</h2>
+      <div class="form-row">
+        <div class="field" style="flex:2; min-width:240px;">
+          <label>ชื่อการเลือกตั้ง</label>
+          <input id="electionName" placeholder="เช่น เลือกตั้ง สส. เขต 3 กรุงเทพมหานคร">
+        </div>
+        <div class="field">
+          <label>ประเภท</label>
+          <select id="electionType">
+            <option>สส. แบบแบ่งเขต</option>
+            <option>สส. แบบบัญชีรายชื่อ</option>
+            <option>สว.</option>
+            <option>สก. / สท. / อบจ.</option>
+            <option>ผู้ว่าราชการ / นายก อปท.</option>
+            <option>ประชามติ</option>
+            <option>อื่นๆ</option>
+          </select>
+        </div>
+        <div class="field" style="min-width:200px;">
+          <label>หน่วย/เขตที่นับ</label>
+          <input id="electionUnit" placeholder="เช่น หน่วยเลือกตั้งที่ 12 แขวงคลองตัน">
+        </div>
+        <button class="btn" id="saveElection">บันทึก</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>ผู้สมัคร / ตัวเลือก</h2>
+      <div class="form-row">
+        <div class="field" style="width:110px;">
+          <label>หมายเลข</label>
+          <input id="candNum" type="number" min="1" placeholder="1">
+        </div>
+        <div class="field" style="flex:2; min-width:220px;">
+          <label>ชื่อผู้สมัคร / ตัวเลือก</label>
+          <input id="candName" placeholder="เช่น นายสมชาย ใจดี — หรือ “เห็นชอบ” สำหรับประชามติ">
+        </div>
+        <div class="field" style="flex:1; min-width:160px;">
+          <label>พรรค / กลุ่ม (ถ้ามี)</label>
+          <input id="candParty" placeholder="เช่น พรรคตัวอย่าง">
+        </div>
+        <button class="btn" id="addCand">＋ เพิ่ม</button>
+      </div>
+      <table class="cand-table" id="candTable"></table>
+    </div>
+
+    <div class="panel">
+      <h2>ข้อมูลทั้งหมด</h2>
+      <div class="form-row">
+        <button class="btn secondary" id="exportCsv">⬇️ Export ผลคะแนน (CSV)</button>
+        <button class="btn danger" id="resetVotes">ล้างคะแนน (เก็บผู้สมัครไว้)</button>
+        <button class="btn danger" id="resetAll">เริ่มการเลือกตั้งใหม่ทั้งหมด</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TALLY ===== -->
+  <section id="view-tally" class="view">
+    <div class="tally-toolbar">
+      <span class="total-info">บัตรที่นับแล้วทั้งหมด <b id="grandTotal">0</b> ใบ</span>
+      <button class="btn secondary" id="undoLast">↩️ ถอนขีดล่าสุด</button>
+      <span class="hotkey-hint">💡 กดแป้นตัวเลข 1–9 เพื่อขีดให้ผู้สมัครหมายเลขนั้นได้เลย</span>
+    </div>
+    <div class="tally-grid" id="tallyGrid"></div>
+  </section>
+
+  <!-- ===== LOG ===== -->
+  <section id="view-log" class="view">
+    <div class="panel">
+      <h2>ประวัติการขีดคะแนน (Audit Log)</h2>
+      <table class="log-table" id="logTable"></table>
+    </div>
+  </section>
+</main>
+
+<!-- ===== BOARD (fullscreen) ===== -->
+<section id="view-board" class="board">
+  <button class="board-exit" id="boardExit">ออกจากโหมดกระดาน (Esc)</button>
+  <h2 id="boardTitle"></h2>
+  <div class="sub" id="boardSub"></div>
+  <div id="boardRows"></div>
+  <div class="board-special" id="boardSpecial"></div>
+</section>
+
+<script>
+const STORE_KEY = 'electionTallyV1';
+const SPECIALS = [
+  { id: 'spoiled', name: 'บัตรเสีย' },
+  { id: 'novote',  name: 'ไม่ประสงค์ลงคะแนน' },
+];
+
+let state = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {
+    election: { name: '', type: 'สส. แบบแบ่งเขต', unit: '' },
+    candidates: [],          // {id, num, name, party}
+    counts: {},              // id -> number (รวม specials)
+    log: [],                 // {ts, id, action: 'add'|'undo'}
+  };
+}
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+
+function entityName(id) {
+  const sp = SPECIALS.find(s => s.id === id);
+  if (sp) return sp.name;
+  const c = state.candidates.find(c => c.id === id);
+  return c ? `หมายเลข ${c.num} ${c.name}` : id;
+}
+
+/* ---------- actions ---------- */
+function addMark(id) {
+  state.counts[id] = (state.counts[id] || 0) + 1;
+  state.log.push({ ts: Date.now(), id, action: 'add' });
+  save(); renderTally(); renderBoard();
+}
+function undoMark(id) {
+  if (!state.counts[id]) return;
+  state.counts[id]--;
+  state.log.push({ ts: Date.now(), id, action: 'undo' });
+  save(); renderTally(); renderBoard();
+}
+function undoLastGlobal() {
+  // หา 'add' ล่าสุดที่ยังไม่ถูกถอน แบบง่าย: add ล่าสุดในลำดับ log
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    if (state.log[i].action === 'add') {
+      const id = state.log[i].id;
+      if (state.counts[id] > 0) { undoMark(id); }
+      return;
+    }
+  }
+}
+
+/* ---------- setup view ---------- */
+function renderSetup() {
+  document.getElementById('electionName').value = state.election.name;
+  document.getElementById('electionType').value = state.election.type;
+  document.getElementById('electionUnit').value = state.election.unit;
+
+  const tbl = document.getElementById('candTable');
+  if (!state.candidates.length) {
+    tbl.innerHTML = '<tr><td class="empty-note">ยังไม่มีผู้สมัคร — เพิ่มผู้สมัครด้านบนเพื่อเริ่มนับคะแนน</td></tr>';
+    return;
+  }
+  let html = '<tr><th>หมายเลข</th><th>ชื่อ</th><th>พรรค/กลุ่ม</th><th>คะแนนปัจจุบัน</th><th></th></tr>';
+  for (const c of [...state.candidates].sort((a,b)=>a.num-b.num)) {
+    html += `<tr>
+      <td><span class="num-chip">${c.num}</span></td>
+      <td>${esc(c.name)}</td>
+      <td>${esc(c.party || '—')}</td>
+      <td><b>${state.counts[c.id] || 0}</b></td>
+      <td><button class="undo-btn" onclick="removeCand('${c.id}')">ลบ</button></td>
+    </tr>`;
+  }
+  tbl.innerHTML = html;
+}
+function removeCand(id) {
+  const c = state.candidates.find(c => c.id === id);
+  if (!c) return;
+  if ((state.counts[id] || 0) > 0 && !confirm(`"${c.name}" มีคะแนนอยู่ ${state.counts[id]} คะแนน ยืนยันลบ?`)) return;
+  state.candidates = state.candidates.filter(c => c.id !== id);
+  delete state.counts[id];
+  save(); renderSetup(); renderTally(); renderBoard();
+}
+
+/* ---------- tally view ---------- */
+function tallyMarksHtml(n) {
+  const groups = Math.floor(n / 5), rem = n % 5;
+  let html = '';
+  // จำกัดการวาดไว้ 60 กลุ่มล่าสุดเพื่อความลื่น (ตัวเลขจริงแสดงที่ count เสมอ)
+  const drawGroups = Math.min(groups, 60);
+  if (groups > drawGroups) html += `<span style="color:var(--muted);font-size:13px;align-self:center;">+${(groups - drawGroups) * 5} ขีดก่อนหน้า…</span>`;
+  for (let i = 0; i < drawGroups; i++) html += '<span class="tg full"><i></i><i></i><i></i><i></i><i></i></span>';
+  if (rem) html += '<span class="tg">' + '<i></i>'.repeat(rem) + '</span>';
+  return html || '<span style="color:var(--muted);font-size:13px;align-self:center;">ยังไม่มีคะแนน</span>';
+}
+function renderTally() {
+  const grid = document.getElementById('tallyGrid');
+  const cands = [...state.candidates].sort((a,b)=>a.num-b.num);
+  if (!cands.length) {
+    grid.innerHTML = '<div class="empty-note panel" style="grid-column:1/-1;">ยังไม่มีผู้สมัคร — ไปที่หน้า “ตั้งค่า” เพื่อเพิ่มผู้สมัครก่อนครับ</div>';
+  } else {
+    grid.innerHTML = cands.map(c => cardHtml(c.id, `หมายเลข ${c.num} · ${esc(c.name)}`, c.party, false))
+      .concat(SPECIALS.map(s => cardHtml(s.id, esc(s.name), '', true)))
+      .join('');
+  }
+  let total = 0;
+  for (const k in state.counts) total += state.counts[k];
+  document.getElementById('grandTotal').textContent = total.toLocaleString('th-TH');
+}
+function cardHtml(id, title, party, special) {
+  const n = state.counts[id] || 0;
+  return `<div class="tally-card${special ? ' special' : ''}">
+    <div class="tally-head">
+      <div><div class="name">${title}</div>${party ? `<div class="party">${esc(party)}</div>` : ''}</div>
+      <div class="count">${n.toLocaleString('th-TH')}</div>
+    </div>
+    <div class="marks">${tallyMarksHtml(n)}</div>
+    <div class="tally-actions">
+      <button class="tap-btn" onclick="addMark('${id}')">＋ ขีด</button>
+      <button class="undo-btn" onclick="undoMark('${id}')">↩ ถอน</button>
+    </div>
+  </div>`;
+}
+
+/* ---------- board view ---------- */
+function renderBoard() {
+  const el = state.election;
+  document.getElementById('boardTitle').textContent = el.name || 'การนับคะแนนเลือกตั้ง';
+  document.getElementById('boardSub').textContent =
+    [el.type, el.unit].filter(Boolean).join(' · ') + ' — อัปเดตล่าสุด ' +
+    new Date().toLocaleTimeString('th-TH');
+
+  const cands = [...state.candidates]
+    .map(c => ({ ...c, votes: state.counts[c.id] || 0 }))
+    .sort((a,b) => b.votes - a.votes || a.num - b.num);
+  const totalValid = cands.reduce((s,c) => s + c.votes, 0);
+  const max = Math.max(1, ...cands.map(c => c.votes));
+
+  document.getElementById('boardRows').innerHTML = cands.map((c, i) => `
+    <div class="board-row${i === 0 && c.votes > 0 ? ' lead' : ''}">
+      <div class="rank">${i + 1}</div>
+      <div class="bnum">${c.num}</div>
+      <div class="bname">${esc(c.name)}${c.party ? `<small>${esc(c.party)}</small>` : ''}</div>
+      <div class="bar-wrap"><div class="bar" style="width:${(c.votes / max * 100).toFixed(1)}%"></div></div>
+      <div class="bcount">${c.votes.toLocaleString('th-TH')}</div>
+      <div class="bpct">${totalValid ? (c.votes / totalValid * 100).toFixed(1) : '0.0'}%</div>
+    </div>`).join('') || '<div class="sub">ยังไม่มีผู้สมัคร</div>';
+
+  const spoiled = state.counts['spoiled'] || 0, novote = state.counts['novote'] || 0;
+  document.getElementById('boardSpecial').innerHTML =
+    `<span>บัตรดี <b>${totalValid.toLocaleString('th-TH')}</b></span>` +
+    `<span>บัตรเสีย <b>${spoiled.toLocaleString('th-TH')}</b></span>` +
+    `<span>ไม่ประสงค์ลงคะแนน <b>${novote.toLocaleString('th-TH')}</b></span>` +
+    `<span>รวมทั้งหมด <b>${(totalValid + spoiled + novote).toLocaleString('th-TH')}</b> ใบ</span>`;
+}
+
+/* ---------- log view ---------- */
+function renderLog() {
+  const tbl = document.getElementById('logTable');
+  if (!state.log.length) {
+    tbl.innerHTML = '<tr><td class="empty-note">ยังไม่มีประวัติ</td></tr>';
+    return;
+  }
+  let html = '<tr><th>เวลา</th><th>การกระทำ</th><th>รายการ</th></tr>';
+  for (const e of [...state.log].reverse().slice(0, 500)) {
+    html += `<tr>
+      <td>${new Date(e.ts).toLocaleString('th-TH')}</td>
+      <td class="${e.action === 'add' ? 'log-add' : 'log-undo'}">${e.action === 'add' ? '＋ ขีด' : '↩ ถอน'}</td>
+      <td>${esc(entityName(e.id))}</td>
+    </tr>`;
+  }
+  tbl.innerHTML = html;
+}
+
+/* ---------- export ---------- */
+function exportCsv() {
+  const rows = [['หมายเลข', 'ชื่อ', 'พรรค/กลุ่ม', 'คะแนน']];
+  for (const c of [...state.candidates].sort((a,b)=>a.num-b.num))
+    rows.push([c.num, c.name, c.party || '', state.counts[c.id] || 0]);
+  for (const s of SPECIALS) rows.push(['', s.name, '', state.counts[s.id] || 0]);
+  const csv = '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = `ผลคะแนน-${(state.election.name || 'เลือกตั้ง').replace(/\s+/g, '-')}.csv`;
+  a.click();
+}
+
+/* ---------- navigation ---------- */
+function showView(v) {
+  document.querySelectorAll('.view').forEach(s => s.classList.remove('show'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.getElementById('view-board').classList.toggle('show', v === 'board');
+  document.body.classList.toggle('board-mode', v === 'board');
+  if (v !== 'board') document.getElementById('view-' + v).classList.add('show');
+  if (v === 'setup') renderSetup();
+  if (v === 'tally') renderTally();
+  if (v === 'board') renderBoard();
+  if (v === 'log') renderLog();
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showView(b.dataset.view));
+document.getElementById('boardExit').onclick = () => showView('tally');
+
+/* ---------- events ---------- */
+document.getElementById('saveElection').onclick = () => {
+  state.election.name = document.getElementById('electionName').value.trim();
+  state.election.type = document.getElementById('electionType').value;
+  state.election.unit = document.getElementById('electionUnit').value.trim();
+  save(); updateHeader();
+};
+document.getElementById('addCand').onclick = () => {
+  const num = parseInt(document.getElementById('candNum').value, 10);
+  const name = document.getElementById('candName').value.trim();
+  const party = document.getElementById('candParty').value.trim();
+  if (!num || !name) { alert('กรุณากรอกหมายเลขและชื่อ'); return; }
+  if (state.candidates.some(c => c.num === num)) { alert(`หมายเลข ${num} มีอยู่แล้ว`); return; }
+  state.candidates.push({ id: 'c' + Date.now() + Math.random().toString(36).slice(2, 6), num, name, party });
+  save(); renderSetup();
+  document.getElementById('candNum').value = '';
+  document.getElementById('candName').value = '';
+  document.getElementById('candParty').value = '';
+  document.getElementById('candNum').focus();
+};
+document.getElementById('undoLast').onclick = undoLastGlobal;
+document.getElementById('exportCsv').onclick = exportCsv;
+document.getElementById('resetVotes').onclick = () => {
+  if (!confirm('ล้างคะแนนทั้งหมด (เก็บรายชื่อผู้สมัครไว้) — ยืนยัน?')) return;
+  state.counts = {}; state.log = [];
+  save(); renderSetup(); renderTally(); renderBoard(); renderLog();
+};
+document.getElementById('resetAll').onclick = () => {
+  if (!confirm('ลบข้อมูลทั้งหมดและเริ่มใหม่ — ยืนยัน?')) return;
+  localStorage.removeItem(STORE_KEY);
+  state = load();
+  save(); updateHeader(); renderSetup(); renderTally(); renderBoard(); renderLog();
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('board-mode')) showView('tally');
+  // hotkeys เฉพาะหน้านับคะแนน และไม่ใช่ตอนพิมพ์ใน input
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!document.getElementById('view-tally').classList.contains('show')) return;
+  if (/^[1-9]$/.test(e.key)) {
+    const c = state.candidates.find(c => c.num === parseInt(e.key, 10));
+    if (c) addMark(c.id);
+  }
+});
+
+function updateHeader() {
+  document.getElementById('headerElectionName').textContent =
+    [state.election.name, state.election.unit].filter(Boolean).join(' · ');
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* board auto-refresh timestamp ทุก 30 วิ */
+setInterval(() => { if (document.body.classList.contains('board-mode')) renderBoard(); }, 30000);
+
+updateHeader();
+showView(state.candidates.length ? 'tally' : 'setup');
+</script>
+</body>
+</html>
