@@ -452,15 +452,7 @@
         </div>
         <div class="field">
           <label>ประเภท</label>
-          <select id="electionType">
-            <option>สส. แบบแบ่งเขต</option>
-            <option>สส. แบบบัญชีรายชื่อ</option>
-            <option>สว.</option>
-            <option>สก. / สท. / อบจ.</option>
-            <option>ผู้ว่าราชการ / นายก อปท.</option>
-            <option>ประชามติ</option>
-            <option>อื่นๆ</option>
-          </select>
+          <input id="electionType" type="text" placeholder="เช่น สส. แบบแบ่งเขต, สว., ประชามติ">
         </div>
         <div class="field" style="min-width:200px;">
           <label>หน่วย/เขตที่นับ</label>
@@ -816,8 +808,9 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => showView(
 
 document.getElementById('saveElection').onclick = () => {
   state.election.name = document.getElementById('electionName').value.trim();
-  state.election.type = document.getElementById('electionType').value;
+  state.election.type = document.getElementById('electionType').value.trim();
   state.election.unit = document.getElementById('electionUnit').value.trim();
+  if (!state.election.type) alert('ยังไม่ได้ระบุประเภทการเลือกตั้ง');
   save(); updateHeader();
 };
 document.getElementById('addCand').onclick = () => {
